@@ -18,9 +18,9 @@
 
       for (; curGeom < geometries.length; curGeom++) {
         var coordinates = geometries[curGeom].coordinates,
-            isArray = coordinates && $.isArray(coordinates[0]),
-            isDblArray = isArray && $.isArray(coordinates[0][0]),
-            isTriArray = isDblArray && $.isArray(coordinates[0][0][0]),
+            isArray = Array.isArray(coordinates[0]),
+            isDblArray = isArray && Array.isArray(coordinates[0][0]),
+            isTriArray = isDblArray && Array.isArray(coordinates[0][0][0]),
             i, j, k;
 
         if (!isTriArray) {
@@ -47,8 +47,8 @@
     _isGeodetic: function( coords ) {
       // returns true if the first coordinate it can find is geodetic
 
-      while ( $.isArray( coords ) ) {
-        if ( coords.length > 1 && ! $.isArray( coords[ 0 ] ) ) {
+      while ( Array.isArray( coords ) ) {
+        if ( coords.length > 1 && ! Array.isArray( coords[ 0 ] ) ) {
           return ( coords[ 0 ] >= -180.001 && coords[ 0 ] <= 180.001 && coords[ 1 ] >= -90.001 && coords[ 1 ] <= 90.001 );
         } else {
           coords = coords[ 0 ];
@@ -110,7 +110,7 @@
 
     include: function( bbox, value, _ignoreGeo /* Internal Use Only */ ) {
       // similar to Envelope.expandToInclude in JTS
-      if ( !value || !$.isArray( value ) ) {
+      if ( !value || !Array.isArray( value ) ) {
         return bbox;
       }
 
@@ -297,7 +297,7 @@
         case "LineString":
         case "Polygon":
           var a = 0,
-              coords = $.merge( [ ], geom.type === "Polygon" ? geom.coordinates[0] : geom.coordinates ),
+              coords = [].concat.apply( [], geom.type === "Polygon" ? geom.coordinates[0] : geom.coordinates ),
               i = 1, j, n,
               bbox = [ pos_oo, pos_oo, neg_oo, neg_oo ];
 
@@ -629,18 +629,18 @@
           curGeom = 0;
       switch (geom.type) {
         case "Feature":
-          $.merge(geometries, this._flatten(geom.geometry));
+          geometries = geometries.concat(this._flatten(geom.geometry));
           break;
 
         case "FeatureCollection":
           for (; curGeom < geom.features.length; curGeom++) {
-            $.merge(geometries, this._flatten(geom.features[curGeom].geometry));
+            geometries = geometries.concat(this._flatten(geom.features[curGeom].geometry));
           }
           break;
 
         case "GeometryCollection":
           for (; curGeom < geom.geometries.length; curGeom++) {
-            $.merge(geometries, this._flatten(geom.geometries[curGeom]));
+            geometries = geometries.concat(this._flatten(geom.geometries[curGeom]));
           }
           break;
 
@@ -1061,12 +1061,12 @@
       }
 
       function parse(wkt) {
-        wkt = $.trim(wkt);
+        wkt = wkt.trim();
 
         var typeIndex = wkt.indexOf( "(" ),
             untagged = wkt.substr( typeIndex  );
 
-        switch ($.trim(wkt.substr(0, typeIndex)).toUpperCase()) {
+        switch (wkt.substr(0, typeIndex).trim().toUpperCase()) {
           case "POINT":
             return pointParseUntagged( untagged );
 
@@ -1124,7 +1124,7 @@
             return coordinates;
           }
 
-          var isMultiPointOrLineString = $.isArray(coordinates[ 0 ]),
+          var isMultiPointOrLineString = Array.isArray(coordinates[ 0 ]),
               fromGeodeticPos = this.fromGeodeticPos;
 
           if (!isMultiPointOrLineString && coordinates.length === 4) {
@@ -1134,8 +1134,8 @@
             return [ min[ 0 ], min[ 1 ], max[ 0 ], max[ 1 ] ];
           } else {
             // geometry
-            var isMultiLineStringOrPolygon = isMultiPointOrLineString && $.isArray(coordinates[ 0 ][ 0 ]),
-                isMultiPolygon = isMultiLineStringOrPolygon && $.isArray(coordinates[ 0 ][ 0 ][ 0 ]),
+            var isMultiLineStringOrPolygon = isMultiPointOrLineString && Array.isArray(coordinates[ 0 ][ 0 ]),
+                isMultiPolygon = isMultiLineStringOrPolygon && Array.isArray(coordinates[ 0 ][ 0 ][ 0 ]),
                 result = [ ],
                 i, j, k;
 
@@ -1175,7 +1175,7 @@
             return coordinates;
           }
 
-          var isMultiPointOrLineString = $.isArray(coordinates[ 0 ]),
+          var isMultiPointOrLineString = Array.isArray(coordinates[ 0 ]),
               toGeodeticPos = this.toGeodeticPos;
 
           if (!isMultiPointOrLineString && coordinates.length === 4) {
@@ -1185,8 +1185,8 @@
             return [ min[ 0 ], min[ 1 ], max[ 0 ], max[ 1 ] ];
           } else {
             // geometry
-            var isMultiLineStringOrPolygon = isMultiPointOrLineString && $.isArray(coordinates[ 0 ][ 0 ]),
-                isMultiPolygon = isMultiLineStringOrPolygon && $.isArray(coordinates[ 0 ][ 0 ][ 0 ]),
+            var isMultiLineStringOrPolygon = isMultiPointOrLineString && Array.isArray(coordinates[ 0 ][ 0 ]),
+                isMultiPolygon = isMultiLineStringOrPolygon && Array.isArray(coordinates[ 0 ][ 0 ][ 0 ]),
                 result = [ ],
                 i, j, k;
 
